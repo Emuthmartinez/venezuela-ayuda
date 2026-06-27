@@ -114,6 +114,13 @@ Nota operativa: los workflows de eventos de issues se ejecutan desde la rama def
 GitHub. Este archivo se revisa por el flujo normal `staging`, pero empieza a clasificar issues
 en vivo cuando se promueve a `main`.
 
+### GitHub Agents para ordenar issues
+
+Para una pasada asistida desde la pestaña **Agents** de GitHub, usa el prompt en
+[`docs/colaboracion/agents/organizar-issues-copilot.md`](./agents/organizar-issues-copilot.md).
+Ese prompt está pensado para organizar issues abiertos, proponer o aplicar labels y dejar
+comentarios breves sin cerrar issues ni exponer datos sensibles.
+
 ## Project board (Projects v2)
 
 Un board compartido para coordinar entre áreas (lo crea un maintainer en la pestaña
