@@ -25,9 +25,10 @@ un issue bien clasificado tiene **uno de cada**:
 | **Estado** | `status:{needs-triage,triaged,in-progress,blocked}` | Flujo de trabajo |
 | Especiales | `good first issue` · `help wanted` · `security` | Triager |
 
-> Los desplegables de área/severidad de las plantillas **no aplican la label solos** (su
-> valor va al cuerpo del issue); el triager la traduce a `area:*`/`priority:*`. Es un paso de
-> 5 segundos y mantiene el control humano.
+> Los desplegables de área/severidad de las plantillas quedan en el cuerpo del issue. El
+> workflow `Issue triage agent` los traduce automáticamente a `area:*`/`priority:*` cuando
+> puede hacerlo con seguridad. El control humano sigue siendo obligatorio: el bot no marca
+> `status:triaged`.
 
 ### Crear las labels en el repo
 
@@ -88,6 +89,30 @@ abierto (status:needs-triage)
 - **Cadencia:** revisar la cola `status:needs-triage` con regularidad (p. ej. a diario en
   emergencia activa). Un issue no debería quedar sin triage más de ~24-48 h.
 - **p0 (crítico en prod):** notificar de inmediato al área y a un maintainer; no espera cola.
+
+### Issue triage agent
+
+El workflow [`.github/workflows/issue-triage.yml`](../../.github/workflows/issue-triage.yml)
+corre en `issues: opened`, `edited` y `reopened`, además de manualmente con
+`workflow_dispatch`.
+
+Qué hace:
+
+- Mantiene `status:needs-triage` si el issue no tiene ningún `status:*`.
+- Traduce el desplegable `Área` / `Área afectada` a `area:*`.
+- Traduce `Severidad` e `Impacto` a `priority:*`.
+- Añade `security` + `priority:p0` si detecta lenguaje de seguridad/PII en un issue público.
+- Respeta labels humanas existentes: si ya hay un `area:*` o `priority:*`, no lo pisa.
+
+Qué no hace:
+
+- No cambia `status:needs-triage` a `status:triaged`.
+- No asigna personas ni cierra issues.
+- No llama a LLMs ni envía contenido del issue a servicios externos.
+
+Nota operativa: los workflows de eventos de issues se ejecutan desde la rama default de
+GitHub. Este archivo se revisa por el flujo normal `staging`, pero empieza a clasificar issues
+en vivo cuando se promueve a `main`.
 
 ## Project board (Projects v2)
 
