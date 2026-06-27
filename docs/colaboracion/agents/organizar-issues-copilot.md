@@ -3,6 +3,31 @@
 Usa este prompt en la pestaña **Agents** de GitHub cuando quieras que Copilot haga una pasada
 de organización sobre issues abiertos.
 
+## Importante: este prompt no se ejecuta solo
+
+Este archivo es una receta para una sesión supervisada en la pestaña **Agents**. Guardarlo en el
+repo ayuda a que cualquier maintainer use el mismo criterio, pero GitHub no lo ejecuta
+automáticamente cuando alguien abre un issue.
+
+Para triage automático en issues nuevos usamos el workflow
+[`Issue triage agent`](../../../.github/workflows/issue-triage.yml), que corre en eventos
+`issues: opened`, `edited` y `reopened`. Ese workflow es deliberadamente determinista: solo añade
+labels mecánicas y deja `status:triaged`, asignaciones, cierres y comentarios sensibles a humanos.
+
+Si GitHub habilita **Copilot Automations** para este repo en el futuro, un maintainer puede crear
+una automatización desde **Agents -> Automations -> Create new**, elegir el trigger **When an issue
+is created**, pegar este prompt y permitir solo las herramientas necesarias para leer issues,
+actualizar labels y comentar. En repos públicos, revisa primero la disponibilidad actual de
+Copilot Automations; no dependemos de eso para el flujo open source.
+
+## Cómo usarlo manualmente
+
+1. Abre la pestaña **Agents** del repo.
+2. Pega el prompt completo de esta página.
+3. Pide primero un `dry run` si quieres revisar la propuesta antes de aplicar labels.
+4. Si el resultado está bien, permite labels y comentarios breves, pero no cierres ni asignaciones.
+5. Revisa manualmente cualquier issue marcado `security` o `priority:p0`.
+
 ```text
 Ayúdame a organizar los issues abiertos de este repo siguiendo las reglas del proyecto.
 
