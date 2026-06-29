@@ -31,11 +31,39 @@ cuenta**, en **español**, y optimizada para **móviles y conexiones lentas**.
 - **Fuentes externas:** integra y atribuye información de otros esfuerzos
   ciudadanos, marcándola como "fuente externa · sin verificar".
 
+## Arquitectura
+
+Venezuela Ayuda está evolucionando hacia un **HUB de datos centralizado y de código
+abierto**: cualquier proveedor (ONGs, gobierno, sitios ciudadanos, y a futuro números de
+WhatsApp propios) envía reportes, y cualquier consumidor —incluida nuestra propia UI
+**hazlohoy**— los lee, a través de un único contrato canónico detrás de una capa
+anticorrupción (ACL). Una persona es **una entidad con una línea de tiempo** (desaparecida →
+encontrada en hospital → necesita insumo → en refugio), no reportes sueltos.
+
+```mermaid
+graph TD
+    PROV["Proveedores (push)<br/>ONGs · gobierno · WhatsApp"] --> ACL["ACL · buildRow()<br/>traduce a la forma canónica"]
+    ACL --> HUB["HUB · apps/hub<br/>entidades (tipo+subtipo) · audit_log<br/>permisos + confianza del proveedor"]
+    HUB --> VIEWS["vistas public_*<br/>firewall de PII"]
+    VIEWS --> API["API · /api/v1/*<br/>superficie HTTP versionada"]
+    API --> HLH["apps/hazlohoy<br/>(consumidor par)"]
+    API --> EXT["Consumidores externos<br/>frontends socios · /api/desaparecidos"]
+    HUB --> KG["★ Grafo de conocimiento<br/>+ mapeo por LLM (norte)"]
+```
+
+**Documentación de arquitectura objetivo** (propuesta, en revisión):
+
+- 🇬🇧 [`ARCHITECTURE.md`](ARCHITECTURE.md) · 🇪🇸 [`ARQUITECTURA.md`](ARQUITECTURA.md) — router principal con el diagrama completo.
+- [`docs/architecture/`](docs/architecture/) — índice + las **8 áreas** de la plataforma, estado actual y brechas, hoja de ruta de migración, y disposición de todos los PRs/issues abiertos.
+- [`STRATEGY.md`](STRATEGY.md) — estrategia del producto (problema, enfoque, métricas, tracks).
+
+> Las 8 áreas (Contrato Canónico · ACL+Ingesta · Trazabilidad de Eventos · Permisos+Auth de Socios · Confianza y Seguridad · hazlohoy · API de Consumidores · Grafo de Conocimiento+LLM) tienen *seams* de propiedad claros y un "buen primer trabajo" cada una, para contribuir en paralelo sin pisarse.
+
 ## Para desarrolladores
 
 Documentación útil para colaborar:
 
-- [`ARCHITECTURE.md`](ARCHITECTURE.md): mapa del backend, API, Supabase y privacidad.
+- [`ARCHITECTURE.md`](ARCHITECTURE.md): **arquitectura objetivo** del HUB (router + diagrama; ver la sección Arquitectura arriba). El mapa del backend actual se conserva en [`docs/architecture/current-state-baseline.md`](docs/architecture/current-state-baseline.md).
 - [`AGENTS.md`](AGENTS.md): reglas para agentes de código y automatizaciones.
 - [`docs/OPEN_SOURCE_FORKING.md`](docs/OPEN_SOURCE_FORKING.md): cómo este PR complementa la capa de colaboración propuesta en #33.
 
